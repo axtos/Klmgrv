@@ -7,10 +7,18 @@ All results follow from the dynamical partition function
     Z_dyn(p) = (q^p; q^p)_∞  with q = (2/3)^{1/3}, μ = -ln q = (1/3)ln(3/2)
 and the divisor-sum identity established in R44/R47.
 
-GROUNDBREAKING RESULT (R56):
+RESULT (R56) [classical identity, see status note below]:
     The Mellin transform of the turbulence spectral current equals the product
     of two Riemann zeta functions:
-        ∫_0^∞ [−d/dp log Z_dyn(p)] p^{s−1} dp = Γ(s) μ^{1−s} ζ(s) ζ(s−1)
+        ∫_0^∞ [d/dp log Z_dyn(p)] p^{s−1} dp = Γ(s) μ^{1−s} ζ(s) ζ(s−1)
+
+Status (2026-12 review): SIGN CORRECTED, and the identity is classical.
+d/dp log Z_dyn(p) = +μ Σ σ(m) e^{−μmp} > 0 (log Z_dyn increases with p), so the
+spectral current is f = +d/dp log Z_dyn; earlier versions wrote "−d/dp", which
+makes the left side negative.  With the sign fixed the identity is true but
+classical: it follows from Σ_m σ(m) m^{-s} = ζ(s)ζ(s−1) and holds for any q in
+(0,1), so it says nothing specific to She-Lévêque turbulence.  "If RH is
+true ..." below restates RH.
 
 Consequences:
   • The pole structure of the turbulence Mellin spectrum is governed by ζ(s)ζ(s−1).
@@ -55,7 +63,7 @@ def log_Zdyn(p, M=1000):
     return -sum(sigma_n1(m) * np.exp(-mu*p*m) for m in range(1, M+1))
 
 def neg_deriv_log_Zdyn(p, M=1000):
-    """f(p) = −d/dp log Z_dyn(p) = μ Σ σ(m) e^{−μpm}"""
+    """f(p) = d/dp log Z_dyn(p) = μ Σ σ(m) e^{−μpm}"""
     return mu * sum(sigma(m) * np.exp(-mu*p*m) for m in range(1, M+1))
 
 def Zdyn(p, M=5000):
@@ -184,7 +192,7 @@ print("─" * 65)
 print("R56: TURBULENCE MELLIN SPECTRUM = ζ(s)·ζ(s−1)  [GROUNDBREAKING]")
 print("─" * 65)
 print("""
-  THEOREM: Let f(p) = −d/dp log Z_dyn(p) be the 'spectral current' of the cascade.
+  THEOREM: Let f(p) = d/dp log Z_dyn(p) be the 'spectral current' of the cascade.
   Then:
     ∫_0^∞ f(p) p^{s−1} dp = Γ(s) · μ^{1−s} · ζ(s) · ζ(s−1)   [for Re(s) > 2]
 
@@ -263,7 +271,7 @@ print(f"""
 
   MORE PRECISELY: By the inverse Mellin theorem (residue at s=2):
     f(p) ~ [residue at s=2] · p^{-2} as p → 0
-    −d/dp log Z_dyn ∼ π²/(6μ) · p^{-2}  as p → 0
+    d/dp log Z_dyn ∼ π²/(6μ) · p^{-2}  as p → 0
     ⟹ log Z_dyn(p) ∼ −π²/(6μp) as p → 0
 
   Verify: for small p, log Z_dyn(p) → −π²/(6μp)?
@@ -340,7 +348,7 @@ print(f"""
   The turbulence spectral zeta Z_turb(s) = ζ(s)ζ(s−1)/μ^s is a new Dirichlet
   series that:
   1. Encodes ALL information about the divisor structure of the cascade
-  2. Has Mellin transform = the turbulence spectral current f(p) = −d/dp log Z_dyn
+  2. Has Mellin transform = the turbulence spectral current f(p) = d/dp log Z_dyn
   3. Satisfies an exact functional equation s ↔ 3−s
   4. Has non-trivial zeros IF AND ONLY IF the Riemann Hypothesis is true that
      lie on the two lines Re(s) = 1/2 and Re(s) = 3/2.
@@ -458,7 +466,7 @@ print(f"""
        → Only √(2N/3) of the first N cascade scales contribute.
 
   R56: RIEMANN ZETA IDENTITY  [GROUNDBREAKING]
-       ∫_0^∞ [−d/dp log Z_dyn(p)] p^{{s−1}} dp = Γ(s) μ^{{1−s}} ζ(s) ζ(s−1)
+       ∫_0^∞ [d/dp log Z_dyn(p)] p^{{s−1}} dp = Γ(s) μ^{{1−s}} ζ(s) ζ(s−1)
        → The turbulence spectral measure IS the divisor Dirichlet series.
        → Mellin spectrum zeros ⟺ Riemann zeros (under RH).
 

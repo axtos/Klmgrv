@@ -26,23 +26,26 @@ where pi^2/6 = zeta_R(2) (Euler's Basel problem) and
 
 Physical: K41 kinetic energy (pi^2/54) + bulk cascade (2*Apery) + deformation
 
-R22: TURBULENCE MERTENS CONSTANT
+R22: ASYMPTOTIC CONSTANT OF THE SUMMATORY FUNCTION
 
-    C_T = lim_{N->inf} [sum_{p=1}^N zeta_p/p - (19/9)*ln(N)]
-        = (19/9)*gamma_E + 2*ln(1-q)
+Since zeta_p/p = 1/9 + 2(1 - q^p)/p,
+    Sigma(N) = sum_{p=1}^N zeta_p/p = N/9 + 2*H_N - 2*sum_{p<=N} q^p/p
+             = N/9 + 2*ln(N) + C_T + o(1),
+    C_T = 2*gamma_E + 2*ln(1-q) ~ -2.98187
 
-where gamma_E = Euler-Mascheroni constant = 0.5772...
-      19/9 = 1/9 + 2 (combined pole residue at s=1)
-      q = (2/3)^{1/3} (cascade factor)
+where gamma_E = Euler-Mascheroni constant = 0.5772..., q = (2/3)^{1/3}.
 
-Numerically: C_T = (19/9)*gamma_E + 2*ln(1-(2/3)^{1/3}) ~ -2.917
+CORRECTION (2026-12, Lean check, theorem `mertens_claim_false`):
+an earlier version of this docstring stated
+    Sigma(N) ~ (19/9)*ln(N) + C_T,  C_T = (19/9)*gamma_E + 2*ln(1-q) ~ -2.917.
+That is false: Sigma(N) >= N/9, so Sigma(N) - (19/9)*ln(N) -> +infinity.
+The K41 term p/9 contributes a linear N/9, not a logarithm.  The code below
+always used the correct N/9 + 2*ln(N) + C_T form.
 
-R23: SUMMATORY FUNCTION AND TURBULENT PRIME NUMBER THEOREM
-
-The summatory L-value Sigma(N) = sum_{p=1}^N zeta_p/p satisfies:
-    Sigma(N) ~ (19/9)*ln(N) + C_T  as N -> inf
-
-This is the turbulence analogue of Mertens' prime theorem sum 1/p ~ ln(ln N).
+R23: ANOMALOUS PART
+    A(N) = Sigma(N) - N/9 ~ 2*ln(N) + C_T.
+This is an elementary consequence of H_N ~ ln N + gamma_E; it is not an
+analogue of Mertens' theorem on primes.
 
 R24: LERCH-HURWITZ REPRESENTATION
 

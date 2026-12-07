@@ -26,7 +26,7 @@ from .core import (
     Q_SL,
     MU_SL,
     LAM_SL,
-    EXPERIMENTAL_ZETA,
+    SL_REFERENCE_ZETA,
 )
 from .statistics import (
     CascadeFingerprintTest,
@@ -46,7 +46,7 @@ __author__  = "AxiomBlack Research"
 __all__ = [
     # core
     "CascadeModel", "she_leveque",
-    "Q_SL", "MU_SL", "LAM_SL", "EXPERIMENTAL_ZETA",
+    "Q_SL", "MU_SL", "LAM_SL", "SL_REFERENCE_ZETA",
     # statistics
     "CascadeFingerprintTest", "FingerprintResult",
     "multiscale_fingerprint", "estimate_scaling_exponents",

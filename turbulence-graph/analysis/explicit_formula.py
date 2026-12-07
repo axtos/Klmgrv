@@ -2,7 +2,7 @@
 R59–R63: TURBULENCE EXPLICIT FORMULA AND PRIME COUNTING
 via Riemann–von Mangoldt analogy.
 
-The turbulence spectral current f(p) = −d/dp log Z_dyn(p) = μ Σ σ(m) e^{-μmp}
+The turbulence spectral current f(p) = d/dp log Z_dyn(p) = μ Σ σ(m) e^{-μmp}
 has Mellin transform Γ(s) μ^{1-s} ζ(s)ζ(s-1).
 
 By the EXPLICIT FORMULA (Riemann–von Mangoldt):
@@ -21,7 +21,7 @@ The Abel summation gives f(p) in terms of the same Riemann zeros via a
 TURBULENCE EXPLICIT FORMULA:
     f(p) ≈ 1/p² · [main term] + Σ_{zeros ρ} [Riemann zero contributions]
 
-MOST GROUNDBREAKING RESULT (R62):
+CLAIM (R62) [UNSUPPORTED, see correction below]:
 The anomalous scaling exponents ζ_p (She-Lévêque) when written as
     ζ_p = p/9 + 2(1 − q^p)
 have a Fourier-type expansion over Bloch modes (R53) and Riemann zero modes.
@@ -29,6 +29,11 @@ The non-smooth part of ζ_p (the intermittency) is a sum over Riemann zeros:
     ζ_p − [K41 part] = Σ_ρ A_ρ · p^ρ  [heuristically, from Mellin inversion]
 
 This gives a DIRECT LINK: turbulence intermittency = Riemann zeros.
+
+CORRECTION (2026-12): R62 is NOT supported.  The anomalous part 2(1 - q^p)
+is a single exponential in p and is entire; no Riemann zeros enter it, and
+the "Σ_ρ A_ρ p^ρ" expansion above was never derived (it was marked
+heuristic).  See also the preprint, §"No Riemann zero oscillations".
 """
 
 import numpy as np
@@ -81,7 +86,7 @@ print("""
   → f(p) ~ 1/p² as p→0 [from the main π²x²/12 term]
 
   EXACT: The leading behavior:
-    f(p) = −d/dp log Z_dyn ≈ π²/(6μ) · p^{-2} as p→0 [verified in R57]
+    f(p) = d/dp log Z_dyn ≈ π²/(6μ) · p^{-2} as p→0 [verified in R57]
     This factor π²/(6μ) = π²x²/12 evaluated at x = (μp)^{-1}, confirming
     the Voronoi main term drives the small-p behavior.
 """)
@@ -180,7 +185,7 @@ print("""
 """)
 
 # Compute main terms vs numerical f(p)
-print("  f(p) = −d/dp log Z_dyn(p) vs explicit formula truncated at main terms:")
+print("  f(p) = d/dp log Z_dyn(p) vs explicit formula truncated at main terms:")
 print(f"  {'p':>6}  {'f(p) exact':>14}  {'main terms':>14}  {'err':>10}")
 for p in [0.5, 1.0, 2.0, 5.0, 10.0, 20.0]:
     f_exact = neg_dlog_Zdyn(p, M=500)
@@ -420,7 +425,7 @@ print(f"""
   Starting from: Z_dyn(p) = (q^p;q^p)_∞, q = (2/3)^{{1/3}}, μ = (1/3)ln(3/2)
 
   R44 (divisor identity):  d/dp log Z_dyn = −μ Σ σ(m) q^{{pm}}
-  R56 (Mellin identity):   ∫ [−d/dp log Z_dyn] p^{{s-1}} dp = Γ(s) μ^{{1-s}} ζ(s)ζ(s-1)
+  R56 (Mellin identity):   ∫ [d/dp log Z_dyn] p^{{s-1}} dp = Γ(s) μ^{{1-s}} ζ(s)ζ(s-1)
   R63 (L-function):        Z_turb(s) = ζ(s)ζ(s-1) is the L-function of Eisenstein GL(2)
 
   This chain proves: THE TURBULENCE PARTITION FUNCTION IS AN AUTOMORPHIC OBJECT.

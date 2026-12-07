@@ -1,16 +1,23 @@
 # Log-Poisson Cascade Analytics: From Turbulence Partition Functions to Financial Volatility
 
+> **Revision note (December 2026).** This draft was checked with Lean 4 + Mathlib and high-precision numerics (`lean-check/REPORT.md` in the Kolmogorov project). Corrections made in this revision:
+> 1. §2 previously stated that Z_dyn(p) = ∏(1 − q^{np}) is the moment generating function E[e^{pY}] of the cascade. **That is false.** The MGF is E[e^{pY}] = e^{−sζ_p} (≈ 0.695 at s = p = 1), while ∏(1 − q^n) ≈ 3.55 × 10⁻⁵. No derivation of Z_dyn from the cascade is given in this draft, so §§3–4 are results about the q-Pochhammer product at the SL value of q, not about turbulence statistics.
+> 2. R1/§4 had a sign error: d/dp log Z_dyn = +μΣσ_1(m)q^{mp}. The Mellin identity holds for f = +d/dp log Z_dyn.
+> 3. §4's identity and §3's S-duality are classical (Dedekind eta transformation; Σσ_1(m)m^{−s} = ζ(s)ζ(s−1)) and hold for every q ∈ (0, 1). They are restated here, not new.
+> 4. §8 previously claimed agreement with experiment on the basis of a table that reproduced SL values; that comparison is withdrawn until measured values are transcribed from [2–4].
+> 5. "No free parameters" claims for the option model are corrected: σ_spread, s and λ are inputs.
+
 **Abstract**
 
-We develop a rigorous mathematical framework connecting the She-Lévêque (1994) log-Poisson energy cascade in turbulence to financial volatility modeling. The central object is the *dynamical partition function* Z_dyn(p) = ∏_{n≥1}(1 − q^{np}), a q-Pochhammer product with cascade ratio q = (2/3)^{1/3}. We establish four results:
+We collect the mathematics of the She-Lévêque (1994) log-Poisson energy cascade used by the `cascadequant` package, and apply the cascade to financial volatility modeling. Alongside the cascade we study the q-Pochhammer product Z_dyn(p) = ∏_{n≥1}(1 − q^{np}) at the SL cascade ratio q = (2/3)^{1/3}; this product is not the cascade's moment generating function (see the revision note). We record four results:
 
-**(R1)** The Mellin transform of −d/dp log Z_dyn equals Γ(s)μ^{1−s}ζ(s)ζ(s−1) — an Eisenstein L-function — providing an exact link between turbulence statistics and analytic number theory.
+**(R1)** The Mellin transform of +d/dp log Z_dyn equals Γ(s)μ^{1−s}ζ(s)ζ(s−1). This is a classical identity, valid for every q ∈ (0, 1).
 
-**(R2)** Z_dyn obeys an S-duality functional equation (modular transformation τ → −1/τ) exact to numerical precision ~10^{−15}. The three-term asymptotic formula μp/24 + ½log(2π/μp) − π²/(6μp) matches Z_dyn to ~10^{−13} for all p ≥ 0.5.
+**(R2)** Z_dyn obeys the S-duality of the Dedekind eta function (τ → −1/τ), confirmed numerically to ~10^{−15}. The three-term asymptotic formula μp/24 + ½log(2π/μp) − π²/(6μp) matches log Z_dyn to ~10^{−13} for all p ≥ 0.5.
 
-**(R3)** The Hankel identity κ_3² = κ_2·κ_4 holds exactly for log-Poisson cascades and is violated by both lognormal (κ_3 = 0) and log-stable (κ_3, κ_4 diverge) models. This provides a parameter-free statistical test.
+**(R3)** The Hankel identity κ_3² = κ_2·κ_4 holds exactly for every log-Poisson cascade (any λ, μ, s) and fails for lognormal (κ_3 = 0) and log-stable (κ_3, κ_4 diverge) models. It tests for the log-Poisson family; it cannot confirm the SL parameter values.
 
-**(R4)** Risk-neutralized compound Poisson option pricing produces a left-skew implied volatility smile without free parameters, with implied μ = (1/3)ln(3/2) recoverable from market data via log-cumulant fitting.
+**(R4)** Risk-neutralized compound Poisson option pricing produces a left-skew implied volatility smile with no parameters fitted to the smile itself (σ_spread, s and λ are model inputs). Cascade parameters can be estimated from market data via log-cumulants; whether markets give μ near the turbulence value (1/3)ln(3/2) is untested.
 
 We provide open-source Python implementations of all results in the `cascadequant` package.
 
@@ -22,7 +29,7 @@ The She-Lévêque formula [1] for turbulent structure-function scaling exponents
 
 $$\zeta_p = \frac{p}{9} + 2\left(1 - q^p\right), \quad q = \left(\frac{2}{3}\right)^{1/3}$$
 
-is among the most precisely validated results in fluid turbulence, matching experiments at Reynolds numbers from Re_λ ≈ 100 to Re_λ ≈ 1300 for moment orders p = 1, ..., 8 [2, 3, 4].
+is among the most widely used models of intermittency in fluid turbulence and is generally reported to agree well with measured exponents at low and moderate p [2, 3]; at high p and high Reynolds number, measured exponents have been reported to saturate below it [4].
 
 The formula arises from a **log-Poisson multiplicative cascade**: the log-velocity-increment at scale r relative to outer scale L is:
 
@@ -30,21 +37,23 @@ $$Y = \log\left|\frac{\delta u_r}{u_L}\right| = -s\gamma_\infty - N(s)\mu$$
 
 where s = log(L/r), γ_∞ = 1/9, N(s) ~ Poisson(λs) with λ = 2, and μ = (1/3)log(3/2) ≈ 0.1352. The Poisson rate λ = 2 is the *codimension* of the most singular structures (vortex filaments: d = 3 − 2 = 1-dimensional).
 
-**Our contribution** is threefold: (1) we identify the dynamical partition function as a Dedekind eta product with modular symmetry, (2) we prove a Mellin transform identity connecting turbulence to the Riemann zeta function product ζ(s)ζ(s−1), and (3) we implement a cascade-based financial volatility model with a falsifiable Hankel-ratio test.
+**This note** (1) records the classical modular and Mellin properties of the q-Pochhammer product at the SL value of q, (2) derives the log-cumulant (Hankel) identity of the cascade and turns it into a statistical test, and (3) implements a cascade-based financial volatility model. Item (1) is background mathematics: it holds for any q ∈ (0, 1) and does not by itself connect turbulence to number theory.
 
 ---
 
 ## 2. The Dynamical Partition Function
 
-**Definition.** The moment generating function of the cascade distribution at depth s = 1 is the *dynamical partition function*:
+**The cascade's moment generating function.** For Y = −sγ_∞ − N(s)μ with N(s) ~ Poisson(λs), the Poisson generating function gives
 
-$$Z_{\rm dyn}(p) = \mathbb{E}\left[e^{pY}\right]_{\rm cascade} = \prod_{n \geq 1}\left(1 - q^{np}\right)$$
+$$\mathbb{E}\left[e^{pY}\right] = \exp\!\big(-s\,[\gamma_\infty p + \lambda(1 - q^p)]\big) = e^{-s\zeta_p},$$
 
-**Proof.** By the Poisson generating function and the cascade structure, the log-Laplace transform is:
+which is exactly how the SL exponents arise.
 
-$$\log Z_{\rm dyn}(p) = \sum_{n=1}^\infty \log\left(1 - q^{np}\right)$$
+**Definition.** Separately, define the *dynamical partition function*
 
-This is the q-Pochhammer (or Euler) product evaluated at q^p.
+$$Z_{\rm dyn}(p) = \prod_{n \geq 1}\left(1 - q^{np}\right), \qquad \log Z_{\rm dyn}(p) = \sum_{n=1}^\infty \log\left(1 - q^{np}\right),$$
+
+the q-Pochhammer (Euler) product evaluated at q^p. **It is not the MGF above** (an earlier draft said it was): at s = p = 1, E[e^{pY}] = e^{−ζ_1} ≈ 0.695, whereas Z_dyn(1) ≈ 3.55 × 10⁻⁵. Every factor of Z_dyn lies in (0, 1), so Z_dyn(1) ≤ 1 − q ≈ 0.126 already rules out equality. A physical derivation of Z_dyn from the cascade remains open.
 
 **Connection to Dedekind eta.** Writing q = e^{-μ} and τ = iμp/(2π):
 
@@ -62,15 +71,15 @@ $$Z_{\rm dyn}\!\left(\frac{4\pi^2}{\mu^2 p}\right) = \exp\!\left(\frac{\pi^2}{6\
 
 **Proof.** This is a consequence of the modular transformation η(−1/τ) = √(−iτ) η(τ) applied with τ = iμp/(2π). Setting τ' = −1/τ = 2πi/(μp) gives τ' = iμp'/(2π) with p' = 4π²/(μ²p). Computing:
 
-$$e^{-\mu p'/24}\eta(\tau') = \sqrt{-i\tau}\; e^{-\mu p/24}\eta(\tau)$$
+$$e^{-\mu p'/24}Z_{\rm dyn}(p') = \eta(\tau') = \sqrt{-i\tau}\;\eta(\tau) = \sqrt{\frac{\mu p}{2\pi}}\; e^{-\mu p/24}Z_{\rm dyn}(p)$$
 
-Substituting the definitions of Z_dyn in terms of η and collecting exponentials yields equation (1). ∎
+Since μp'/24 = π²/(6μp), this is equation (1). ∎ (The same identity at p = 1 gives η(iμ/2π) = √(2π/μ) η(2πi/μ); the Lean development proves the inverted factor √(μ/2π), which appeared in an earlier analysis script, false.)
 
-**Asymptotic formula.** Setting p_dual = 4π²/(μ²p) and applying the functional equation, the generating function f(p) = −d/dp log Z_dyn satisfies:
+**Asymptotic formula.** Setting p_dual = 4π²/(μ²p) and applying the functional equation, f(p) = +d/dp log Z_dyn satisfies:
 
 $$f(p) = \frac{\pi^2}{6\mu p^2} - \frac{1}{2p} + \frac{\mu}{24} + O\!\left(e^{-4\pi^2/(\mu p)}\right) \tag{2}$$
 
-The error term is numerically ~10^{−85} at p = 1, limited by double-precision float representation (~10^{−13}).
+The error term is ~e^{−4π²/μ} ≈ 10^{−127} at p = 1, far below double precision (~10^{−13}).
 
 **Numerical verification.** The functional equation (1) was checked for p = 0.5, 1, 2, 5, 10 with relative errors:
 
@@ -88,23 +97,25 @@ All errors are at the level of double-precision rounding.
 
 ## 4. Mellin Transform and Zeta Functions
 
-**Theorem (R56).** For Re(s) > 2:
+**Theorem (R56; classical).** For Re(s) > 2:
 
 $$\mathcal{M}(s) = \int_0^\infty f(p)\, p^{s-1}\, dp = \Gamma(s)\, \mu^{1-s}\, \zeta(s)\, \zeta(s-1) \tag{3}$$
 
-where f(p) = −d/dp log Z_dyn(p).
+where f(p) = +d/dp log Z_dyn(p) > 0. (An earlier draft used −d/dp, which makes the left side negative while the right side is positive for real s > 2.)
 
 **Proof.** The Dirichlet series for f(p) is:
 
-$$f(p) = -\frac{d}{dp}\sum_{n \geq 1}\log(1 - q^{np}) = \sum_{n \geq 1}\frac{\mu n q^{np}}{1 - q^{np}} = \mu \sum_{m \geq 1}\sigma_1(m)q^{mp}$$
+$$f(p) = \frac{d}{dp}\sum_{n \geq 1}\log(1 - q^{np}) = \sum_{n \geq 1}\frac{\mu n q^{np}}{1 - q^{np}} = \mu \sum_{m \geq 1}\sigma_1(m)q^{mp}$$
+
+(using d/dp q^{np} = −nμ q^{np}). Checked at p = 1: both sides equal 11.6763512….
 
 where σ_1(m) = Σ_{d|m} d is the sum-of-divisors function. Taking the Mellin transform:
 
 $$\mathcal{M}(s) = \mu \sum_{m \geq 1}\sigma_1(m) \int_0^\infty e^{-m\mu p} p^{s-1} dp = \mu \cdot \Gamma(s)\mu^{-s}\sum_{m \geq 1}\frac{\sigma_1(m)}{m^s}$$
 
-The Dirichlet series Σ σ_1(m)/m^s = ζ(s)ζ(s−1) by the multiplicativity of σ_1 and Euler products. ∎
+The Dirichlet series Σ σ_1(m)/m^s = ζ(s)ζ(s−1) by the multiplicativity of σ_1 and Euler products [9]. ∎ Nothing in the proof uses the SL value of q: the identity holds for every q = e^{−μ} ∈ (0, 1).
 
-**Remark.** The L-function ζ(s)ζ(s−1) is the standard GL(2) Eisenstein series L-function. Its poles are at s = 1 (simple, residue 1) and s = 2 (simple, residue 1). The zeros of ζ(s) and ζ(s−1) appear as *zeros* (not poles) of M(s), so they do not contribute oscillatory terms to f(p) via an inverse Mellin residue expansion. In particular, there are **no Riemann zero oscillations** in the turbulence cascade statistics — a claim sometimes made in the literature is incorrect.
+**Remark.** The L-function ζ(s)ζ(s−1) is the standard GL(2) Eisenstein series L-function. Its poles are at s = 1 (simple, residue 1) and s = 2 (simple, residue 1). The zeros of ζ(s) and ζ(s−1) appear as *zeros* (not poles) of M(s), so they do not contribute oscillatory terms to f(p) via an inverse Mellin residue expansion. In particular, this mechanism produces **no Riemann zero oscillations** (contrary to an earlier claim, R62, in our own analysis scripts).
 
 ---
 
@@ -125,7 +136,7 @@ $$\kappa_3^2 = \kappa_2 \cdot \kappa_4 \tag{5}$$
 
 More generally: κ_n·κ_{n+2} = κ_{n+1}² for all n ≥ 2 — the log-cumulants form a geometric sequence with ratio −μ.
 
-**Discriminating power.** The Hankel identity distinguishes log-Poisson from all other standard models:
+**Discriminating power.** The Hankel identity separates log-Poisson from the other standard models below. Because it holds for every (λ, μ, s), it identifies the family, not the SL parameter values:
 
 | Model | κ_3 | κ_4 | Hankel ratio |
 |---|---|---|---|
@@ -134,7 +145,7 @@ More generally: κ_n·κ_{n+2} = κ_{n+1}² for all n ≥ 2 — the log-cumulant
 | Log-stable (α < 2) | diverges | diverges | undefined (∞/∞) |
 | Gaussian | 0 | 0 | undefined |
 
-The test uses no free parameters and requires only log-cumulant estimation from data.
+The test needs no fitted parameters, only log-cumulant estimates from data.
 
 ---
 
@@ -168,7 +179,7 @@ where:
 - y_n = −s/9 − nμ + δ_{\rm RN} are risk-neutral atom locations (δ_RN ensures E[S_T] = S·e^{rT})
 - S_fwd = S·exp(y_n + σ_spread²/2) is the atom-conditional forward
 
-This produces a left-skew implied volatility smile without any smile-fitting parameters.
+This produces a left-skew implied volatility smile with no parameters fitted to the smile itself; σ_spread, s and λ are model inputs.
 
 **Key result.** Expanding to first order in cascade variance, the ATM skew is:
 
@@ -180,7 +191,7 @@ where k = log(K/S). The negative sign (left skew) arises from the negative skewn
 
 ## 8. Experimental Comparison
 
-**Turbulence.** The SL exponents match published data to within experimental error for p = 1,...,6. For p ≥ 7, deviations appear at high Reynolds number (Re_λ > 1000): Iyer, Sreenivasan & Yeung [4] report ζ_6 ≈ 1.77 (SL: 1.778) at Re_λ = 650, but ζ_6 ≈ 1.72 at Re_λ = 1300. This saturation at high p and high Re may indicate corrections beyond the SL model.
+**Turbulence.** *To do before submission.* An earlier draft claimed agreement with published data for p = 1,…,6 using a table whose "experimental" values were the SL predictions rounded to three decimals; that comparison was circular and is withdrawn. A real comparison needs exponents transcribed from [2–4], with the source of each value. The reported saturation of high-order exponents at high Re_λ [4] (an earlier draft quoted ζ_6 ≈ 1.77 at Re_λ = 650 and ≈ 1.72 at Re_λ = 1300; **verify these numbers against [4]**) would indicate corrections beyond the SL model.
 
 **Finance.** We anticipate:
 - The Hankel ratio ≈ 1 in vol-of-vol data (e.g., VIX time series)
@@ -203,12 +214,12 @@ where k = log(K/S). The negative sign (left skew) arises from the negative skewn
 
 ## 10. Conclusions
 
-We have shown that the She-Lévêque log-Poisson cascade:
+We have shown that:
 
-1. Has a partition function Z_dyn(p) with exact S-duality (modular symmetry)
-2. Produces a Mellin transform equal to Γ(s)μ^{1-s}ζ(s)ζ(s−1)
-3. Satisfies the parameter-free Hankel fingerprint identity κ_3² = κ_2·κ_4
-4. Generates a left-skew options vol smile without smile fitting
+1. The q-Pochhammer product Z_dyn(p) at the SL value of q inherits the classical S-duality of the Dedekind eta function (as does the product for any q ∈ (0, 1)); its relation to the cascade's statistics is not established
+2. The Mellin transform of d/dp log Z_dyn equals Γ(s)μ^{1−s}ζ(s)ζ(s−1), a classical identity
+3. Every log-Poisson cascade satisfies the parameter-free Hankel identity κ_3² = κ_2·κ_4
+4. The compound Poisson option model generates a left-skew vol smile without fitting the smile itself
 
 The `cascadequant` Python package implements all results. We invite the community to test the Hankel prediction against turbulence and financial datasets.
 

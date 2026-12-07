@@ -17,12 +17,15 @@ R48: Corrected multifractal spectrum f(h) = 1 + 2u(1-ln u), u=(h-1/9)/(2μ)
 
 R49: Cascade S-DUALITY via Dedekind eta modular form:
      Z_dyn(1) = (q;q)_∞ = e^{μ/24} * η(iμ/(2π))
-     Modular transformation: η(iμ/(2π)) = √(μ/(2π)) * η(i·2π/μ)
+     Modular transformation: η(iμ/(2π)) = √(2π/μ) * η(i·2π/μ)
+     [CORRECTED 2026-12: the factor was printed inverted as √(μ/(2π));
+      Lean theorem `R49_false_at_cascade` proves that version false.]
      => BLOCH PERIOD 2π/μ = modular dual of cascade Lyapunov μ
 
 R50: Exact special values:
-     Z_dyn(1) = e^{μ/24} * √(μ/(2π)) * η(i·2π/μ)
-     η(i·2π/μ) ≈ e^{-π²/(12μ)} * (1 + exponentially small corrections)
+     Z_dyn(1) = e^{μ/24} * √(2π/μ) * η(i·2π/μ)
+     η(i·2π/μ) = e^{-π²/(6μ)} * (1 + O(e^{-4π²/μ}))
+     [CORRECTED 2026-12: previously √(μ/(2π)) and e^{-π²/(12μ)}.]
 
 R51: Complete thermodynamic table relating all invariants
 
@@ -31,8 +34,12 @@ R52: The Holder exponent h=1/3 (K41) has f(1/3) = 1 + 2u*(1-ln u)
      This gives the EXACT co-dimension of K41 structures in SL theory.
 
 R53: Cascade "partition function" Z_dyn(p) as function of complex p:
-     Z_dyn(p) = (q^p; q^p)_∞ has zeros at p = 2πik/log(q) = 2πik/(-μ) for k∈Z≥1
-     These are the TURBULENCE BLOCH ZEROS of the dynamical zeta!
+     Z_dyn(p) = (q^p; q^p)_∞ converges only for Re p > 0, where it has NO
+     zeros (every factor 1 - e^{-nμp} is nonzero).  The points
+     p = 2πik/(nμ) on the imaginary axis are where individual factors vanish,
+     but the imaginary axis is the natural boundary of the product (|q^p| = 1
+     there), so they are not zeros of an analytic function.
+     [CORRECTED 2026-12: previously called "turbulence Bloch zeros".]
 """
 
 import numpy as np
@@ -204,16 +211,14 @@ Zdyn_dual = q_pochhammer_real(q2, q2, N=50)  # converges rapidly
 print(f"  Z_dyn_dual = (q₂;q₂)_∞ ≈ {Zdyn_dual:.12f}  (= 1 to high precision)")
 
 # eta(tau2)
-eta_tau2 = np.exp(-np.pi**2/(12*mu)) * Zdyn_dual  # e^{pi*i*tau2/12} = e^{-pi^2/(12mu)/... }
-# Wait: e^{pi*i*tau2/12} = e^{pi*i*(i*2pi/mu)/12} = e^{-2pi^2/(12mu)} = e^{-pi^2/(6mu)}
+# e^{pi*i*tau2/12} = e^{pi*i*(i*2pi/mu)/12} = e^{-2pi^2/(12mu)} = e^{-pi^2/(6mu)}
 eta_tau2_correct = np.exp(-np.pi**2/(6*mu)) * Zdyn_dual
 print(f"  η(τ₂) = e^{{πi*τ₂/12}} * Z_dyn_dual = e^{{-π²/(6μ)}} * Z_dyn_dual")
 print(f"  e^{{-π²/(6μ)}} = {np.exp(-np.pi**2/(6*mu)):.8e}")
 print(f"  η(τ₂) ≈ {eta_tau2_correct:.8e}  [extremely small, dominated by e^{{-π²/(6μ)}}]")
 
-# The modular relation: eta(tau1) = sqrt(mu/(2pi)) * eta(tau2)?
+# The modular relation: eta(tau1) = sqrt(2pi/mu) * eta(tau2)
 eta_tau1 = np.exp(-mu/24) * Zdyn1
-predicted_eta2 = eta_tau1 / np.sqrt(mu / (2*np.pi))
 print(f"""
   S-duality check: η(τ₁) = √(2π/μ) * η(τ₂)
     η(τ₁) = e^{{-μ/24}} * Z_dyn(1) = {eta_tau1:.8e}
@@ -512,7 +517,7 @@ print(f"""
   └───────────────────────────────────────────────────────┘
   ┌─── MODULAR FORMS / S-DUALITY ─────────────────────────┐
   │ R49: Z_dyn(1) = e^{{μ/24}} η(iμ/(2π))                  │
-  │ R50: Z_dyn(1) ≈ e^{{μ/24-π²/(6μ)}} √(μ/(2π))          │
+  │ R50: Z_dyn(1) ≈ e^{{μ/24-π²/(6μ)}} √(2π/μ)            │
   │      exact: {Zdyn1:.8f}, asymp: {np.exp(log_Zdyn1_asymp):.8f}     │
   │ BLOCH PERIOD = MODULAR DUAL of μ under τ→-1/τ         │
   └───────────────────────────────────────────────────────┘
@@ -523,13 +528,8 @@ print(f"""
   │      K41 co-dim = {3-f_K41:.6f} ≈ 0.028                  │
   └───────────────────────────────────────────────────────┘
 
-  MOST GROUNDBREAKING SINGLE RESULT:
-  The turbulence dynamical zeta Z_dyn(1) = (q;q)_∞ = {Zdyn1:.8f}
-  satisfies the S-duality:
-    e^{{-μ/24}} * Z_dyn(1) = √(μ/(2π)) * e^{{π²/(6μ)}} * [1 + O(e^{{-4π²/μ}})]
-  which connects the cascade LYAPUNOV EXPONENT μ to the CASCADE BLOCH PERIOD 2π/μ
-  via the MODULAR TRANSFORMATION of the Dedekind eta function.
-
-  This places She-Lévêque turbulence in the same mathematical universe as
-  modular forms, CFT characters, and string theory partition functions.
+  S-DUALITY OF Z_dyn(1) = (q;q)_∞ = {Zdyn1:.8f}:
+    e^{{-μ/24}} * Z_dyn(1) = √(2π/μ) * e^{{-π²/(6μ)}} * [1 + O(e^{{-4π²/μ}})]
+  This is the classical eta transformation η(-1/τ) = √(-iτ) η(τ) at τ = iμ/(2π).
+  It holds for every q in (0,1); the She-Lévêque value of q plays no special role.
 """)

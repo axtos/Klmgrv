@@ -11,14 +11,16 @@ THE COMPLETE CHAIN OF CONNECTIONS:
   ↓  S-duality η(τ₁) = √(2π/μp) η(τ₂)
   Z_dyn(p) = e^{μp/24} √(2π/μp) e^{-π²/6μp} [1+O(e^{-4π²/μp})]  [R50, error ~10^{-19}]
   ↓
-  d/dp log Z_dyn = -μ Σ σ(m) q^{pm}   [divisor identity, R44]
+  d/dp log Z_dyn = +μ Σ σ(m) q^{pm}   [divisor identity, R44]
   ↓  Mellin transform
-  ∫[−d/dp log Z_dyn] p^{s−1} dp = Γ(s) μ^{1−s} ζ(s)ζ(s−1)   [R56, GROUNDBREAKING]
+  ∫[d/dp log Z_dyn] p^{s−1} dp = Γ(s) μ^{1−s} ζ(s)ζ(s−1)   [R56, GROUNDBREAKING]
   ↓  L-function theory
   Z_turb(s) = ζ(s)ζ(s−1) = L-function of Eisenstein GL(2)   [R63]
   ↓  Ramanujan connection
-  Z_dyn(1)^{24} = e^{−μ} Δ(iμ/2π)   [R64, RAMANUJAN DISCRIMINANT]
-                = e^{−μ} Σ_{n≥1} τ(n) e^{−nμ}
+  Z_dyn(1)^{24} = e^{+μ} Δ(iμ/2π)   [R64, RAMANUJAN DISCRIMINANT]
+                = Σ_{n≥1} τ(n) e^{−(n−1)μ}
+  [CORRECTED 2026-12: the headline previously read e^{−μ} Δ; Lean theorems
+   `R64_false` / `R64_correct` prove e^{−μ} wrong and e^{+μ} right.]
 
   where τ(n) is the Ramanujan tau function (coefficients of the discriminant form).
 
@@ -60,7 +62,7 @@ def sigma(m):
 # R64: Z_dyn^{24} = RAMANUJAN DISCRIMINANT
 # ─────────────────────────────────────────────────────────────
 print("─" * 65)
-print("R64: Z_dyn(1)^{24} = e^{-μ} · Δ(iμ/2π)  [RAMANUJAN DISCRIMINANT]")
+print("R64: Z_dyn(1)^{24} = e^{+μ} · Δ(iμ/2π)  [RAMANUJAN DISCRIMINANT]")
 print("─" * 65)
 print("""
   DERIVATION:
@@ -267,7 +269,7 @@ print(f"""
     Z_dyn(p) = (q^p;q^p)_∞    [dynamical partition function]
   Then:
   (1) [S-duality, R50] Z_dyn(p) = e^{{μp/24}} √(2π/μp) e^{{-π²/6μp}} [1+O(e^{{-4π²/μp}})]
-  (2) [Mellin, R56]   ∫[−d/dp log Z_dyn] p^{{s-1}} dp = Γ(s) μ^{{1-s}} ζ(s)ζ(s-1)
+  (2) [Mellin, R56]   ∫[d/dp log Z_dyn] p^{{s-1}} dp = Γ(s) μ^{{1-s}} ζ(s)ζ(s-1)
   (3) [Functional eq, R54] Z_dyn(p*) = e^{{π²/(6μp)−μp/24}} √(μp/2π) Z_dyn(p)
       where p* = 4π²/(μ²p)
   (4) [Ramanujan, R64] Z_dyn(1)^{{24}} = e^{{μ}} Δ(iμ/2π)

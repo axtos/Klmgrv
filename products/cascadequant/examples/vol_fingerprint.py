@@ -18,7 +18,7 @@ from cascadequant import (
     CascadeVolatility,
     fit_to_returns,
     cascade_var,
-    EXPERIMENTAL_ZETA,
+    SL_REFERENCE_ZETA,
 )
 
 rng = np.random.default_rng(42)
@@ -35,9 +35,9 @@ print(f"  γ∞ = {mdl._h_inf:.6f}  (1/9, vortex filaments)")
 print(f"  ζ₃ = {mdl.zeta(3.0):.8f}  (should be 1.0)")
 print(f"  Hankel ratio = {mdl.hankel_ratio():.8f}  (should be 1.0)")
 
-print("\nStructure-function exponents vs experiment:")
-print(f"  {'p':>3}  {'SL':>8}  {'Exp':>8}  {'Err':>8}")
-for p, (z_exp, z_err) in EXPERIMENTAL_ZETA.items():
+print("\nStructure-function exponents vs reference table (SL values, not measured data):")
+print(f"  {'p':>3}  {'SL':>8}  {'Ref':>8}  {'Diff':>8}")
+for p, (z_exp, z_err) in SL_REFERENCE_ZETA.items():
     z_sl = float(mdl.zeta(float(p)))
     print(f"  {p:>3}  {z_sl:>8.4f}  {z_exp:>8.4f}  {abs(z_sl-z_exp):>8.4f}")
 

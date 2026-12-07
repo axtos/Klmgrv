@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from typing import Optional
 
-from .core import CascadeModel, she_leveque, EXPERIMENTAL_ZETA
+from .core import CascadeModel, she_leveque, SL_REFERENCE_ZETA
 
 
 PALETTE = {
@@ -39,7 +39,7 @@ def fig_zeta_comparison(
     save_path: Optional[str] = None,
 ) -> tuple:
     """
-    ζ_p from SL cascade + K41 vs published experimental data.
+    ζ_p from SL cascade + K41 vs SL_REFERENCE_ZETA (placeholder, not measured data).
     """
     if models is None:
         models = {"She-Lévêque (exact)": she_leveque()}
@@ -53,14 +53,14 @@ def fig_zeta_comparison(
     # K41
     ax.plot(p_arr, p_arr / 3, "--", lw=1.5, color=PALETTE["k41"], label="K41  (p/3)")
 
-    # Experimental data
-    ps_exp = sorted(EXPERIMENTAL_ZETA.keys())
-    z_exp = [EXPERIMENTAL_ZETA[p][0] for p in ps_exp]
-    z_err = [EXPERIMENTAL_ZETA[p][1] for p in ps_exp]
+    # Reference table (SL values, NOT measurements; see core.SL_REFERENCE_ZETA)
+    ps_exp = sorted(SL_REFERENCE_ZETA.keys())
+    z_exp = [SL_REFERENCE_ZETA[p][0] for p in ps_exp]
+    z_err = [SL_REFERENCE_ZETA[p][1] for p in ps_exp]
     ax.errorbar(
         ps_exp, z_exp, yerr=z_err,
         fmt="o", color=PALETTE["data"], ms=7, capsize=4,
-        label="Experiment (Anselmet 1984, Benzi 1993,\n  Gotoh 2002, Iyer–Sreenivasan–Yeung 2020)",
+        label="Placeholder table (SL values, not measured data)",
         zorder=5,
     )
 

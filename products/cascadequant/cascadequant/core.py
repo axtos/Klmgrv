@@ -77,19 +77,21 @@ class CascadeModel:
 
     def multifractal_spectrum(self, h) -> np.ndarray:
         """
-        Legendre-transform spectrum  f(h) = 1 + λ·u·(1 - ln u)
-        where u = (h - γ_∞) / (λ·μ).
+        Legendre-transform spectrum in d = 3:
+            f(h) = 3 + min_p (h·p - ζ_p) = 3 - λ + λ·u·(1 - ln u)
+        where u = (h - γ_∞) / (λ·μ).  For She-Lévêque (λ = 2) this is
+        1 + 2u(1 - ln u).  (Proved in Lean: legendre_lower / legendre_attained.)
 
-        Valid for h ∈ [γ_∞,  γ_∞ + λ·μ].
+        u = e^{-μp}, so u ∈ (0, 1] covers moments p ≥ 0 (h ∈ (γ_∞, γ_∞ + λμ]);
+        the support used here, u ∈ (0, e], extends to p ≥ -1/μ.
         Returns -inf outside support.
         """
         h = np.asarray(h, dtype=float)
         h_min = self._h_inf
-        h_max = self._h_inf + self.lam * self.mu
         u = (h - h_min) / (self.lam * self.mu)
         out = np.where(
             (u > 0) & (u <= math.e),
-            1.0 + self.lam * u * (1.0 - np.log(np.maximum(u, 1e-300))),
+            3.0 - self.lam + self.lam * u * (1.0 - np.log(np.maximum(u, 1e-300))),
             -np.inf,
         )
         return float(out) if out.ndim == 0 else out
@@ -253,13 +255,17 @@ def she_leveque() -> CascadeModel:
     return CascadeModel(q=Q_SL, lam=LAM_SL)
 
 
-# ── published experimental values for validation ───────────────────────────
+# ── reference table (NOT measured data) ─────────────────────────────────────
 
-EXPERIMENTAL_ZETA = {
-    # Source: Anselmet et al. 1984, Benzi ESS 1993, Gotoh et al. 2002,
-    #         JHTDB channel flow Re_tau=1000, Iyer-Sreenivasan-Yeung 2020
-    # Longitudinal structure function exponents ζ_p, p=1..8
-    # Format: p -> (mean, std_uncertainty)
+SL_REFERENCE_ZETA = {
+    # WARNING: these are the She-Lévêque predictions ζ_p = p/9 + 2(1-(2/3)^{p/3})
+    # rounded to 3 decimals (SL: 0.364, 0.696, 1, 1.280, 1.538, 1.778, 2.001,
+    # 2.211), with nominal error bars.  An earlier version labelled this table
+    # as experimental data (Anselmet 1984, Benzi 1993, Gotoh 2002, JHTDB,
+    # Iyer-Sreenivasan-Yeung 2020), which made every "SL vs experiment"
+    # comparison circular.  Replace with values transcribed from those papers,
+    # with citations per entry, before using it to validate the model.
+    # Format: p -> (value, nominal_uncertainty)
     1: (0.370, 0.015),
     2: (0.696, 0.010),
     3: (1.000, 0.000),   # exact, 4/5 law

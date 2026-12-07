@@ -106,18 +106,34 @@ class TestCascadeModel:
         assert abs(lhs - rhs) < 1e-10
 
 
-class TestExperimentalZeta:
+class TestReferenceZeta:
     def test_zeta_3_exact(self):
-        from cascadequant.core import EXPERIMENTAL_ZETA
-        assert EXPERIMENTAL_ZETA[3] == (1.000, 0.000)
+        from cascadequant.core import SL_REFERENCE_ZETA
+        assert SL_REFERENCE_ZETA[3] == (1.000, 0.000)
 
-    def test_sl_within_experiment(self):
-        from cascadequant.core import EXPERIMENTAL_ZETA
+    def test_table_is_sl_not_data(self):
+        """The table is SL rounded, so it cannot be used to validate SL."""
+        from cascadequant.core import SL_REFERENCE_ZETA
         mdl = she_leveque()
-        for p, (z_exp, z_err) in EXPERIMENTAL_ZETA.items():
-            z_sl = float(mdl.zeta(float(p)))
-            # SL should be within 3-sigma of experiment for p=1..6
-            if p <= 6:
-                assert abs(z_sl - z_exp) < 3 * z_err + 0.01, (
-                    f"p={p}: SL={z_sl:.4f}, exp={z_exp:.4f}±{z_err:.4f}"
-                )
+        for p, (z_ref, _) in SL_REFERENCE_ZETA.items():
+            if p != 1:
+                assert abs(float(mdl.zeta(float(p))) - z_ref) < 2e-3
+
+
+class TestSpectrumGeneralLambda:
+    """f(h) = 3 - λ + λu(1 - ln u)  (Lean: legendre_lower, legendre_attained)."""
+
+    @pytest.mark.parametrize("lam", [1.0, 1.5, 2.0, 3.0])
+    def test_peak_is_three(self, lam):
+        mdl = CascadeModel(q=0.85, lam=lam)
+        h_peak = mdl._h_inf + mdl.lam * mdl.mu   # u = 1  <->  p = 0
+        assert abs(mdl.multifractal_spectrum(h_peak) - 3.0) < 1e-12
+
+    @pytest.mark.parametrize("lam", [1.0, 3.0])
+    def test_matches_numerical_legendre(self, lam):
+        mdl = CascadeModel(q=0.85, lam=lam)
+        p = np.linspace(-5, 60, 200001)
+        for u in [0.2, 0.5, 0.9]:
+            h = mdl._h_inf + mdl.lam * mdl.mu * u
+            f_num = 3.0 + np.min(h * p - mdl.zeta(p))
+            assert abs(mdl.multifractal_spectrum(h) - f_num) < 1e-6
